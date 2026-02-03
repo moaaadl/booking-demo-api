@@ -7,24 +7,17 @@ use App\Models\User;
 use App\Models\Client;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
 
 class RegisteredUserController extends Controller
 {
-    /**
-     * Handle an incoming registration request.
-     *
-     * @throws \Illuminate\Validation\ValidationException
-     */
-    public function store(Request $request): Response
+    public function store(Request $request): \Illuminate\Http\JsonResponse
     {
-         $request->validate([
+        $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'telephone' => 'required|string|size:10|regex:/^[0-9]{10}$/|unique:' . User::class,
+            'telephone' => 'required|string|size:9|regex:/^[0-9]{9}$/|unique:' . User::class,
             'password' => ['required']
         ], [
             'first_name.required' => 'Le prénom est obligatoire.',
@@ -48,27 +41,25 @@ class RegisteredUserController extends Controller
             'last_name' => $request->last_name,
             'first_name' => $request->first_name,
             'email' => null,
-            'telephone' => $request->telephone,
+            'telephone' => "0".$request->telephone,
             'password' => Hash::make($request->password),
             'id_role' => 2
         ]);
 
-        // Générer un code client unique
         $dernier_client = Client::orderBy('id_client', 'desc')->first();
-        if($dernier_client){
+        if ($dernier_client) {
             $dernier_code_client = $dernier_client->code_client;
             $partie_numero_code_client = explode('-', $dernier_code_client);
             $numero_code_client = $partie_numero_code_client[1] + 1;
             $nouveau_code_client = "CL-" . $numero_code_client;
-        }
-        else{
+        } else {
             $nouveau_code_client = "CL-1";
         }
 
         Client::create([
             'nom_client' => $request->last_name,
             'prenom_client' => $request->first_name,
-            'telephone_client' => $request->telephone,
+            'telephone_client' => "0".$request->telephone,
             'possede_compte_utilisateur_client' => 1,
             'code_client' => $nouveau_code_client,
             'compte_client_active' => 1,
@@ -79,6 +70,12 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return response()->noContent();
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'user' => $user,
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+        ]);
     }
 }
