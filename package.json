@@ -1,0 +1,11 @@
+{
+  "name": "calendar-back-mobile-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Utility package placeholder for the backend project",
+  "scripts": {
+    "test": "echo \"No tests configured\" && exit 0"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
