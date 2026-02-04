@@ -16,5 +16,6 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
 });
 
 Route::middleware(['auth:sanctum'])->get('/profile', [ProfileController::class, 'show']);
+Route::middleware(['auth:sanctum'])->post('/change-password', [ProfileController::class, 'updatePassword']);
 
 Route::post('/login', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'store']);
