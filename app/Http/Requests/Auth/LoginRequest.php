@@ -36,7 +36,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'telephone.required' => 'Le numéro de téléphone est requis.',
-            'telephone.size' => 'Le numéro de téléphone doit contenir exactement 10 chiffres.',
+            'telephone.size' => 'Le numéro de téléphone doit contenir exactement 9 chiffres.',
             'password.required' => 'Le mot de passe est requis.',
         ];
     }
