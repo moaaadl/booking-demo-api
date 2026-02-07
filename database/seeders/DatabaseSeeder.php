@@ -25,8 +25,10 @@ class DatabaseSeeder extends Seeder
             PortionsSeeder::class,
             ValeurNutritiveMoyennesSeeder::class,
             IntervalJoursSeeder::class,
+            JoursSeeder::class,
             ServicesSeeder::class,
-            ImcCalculateurSeeder::class
+            ImcCalculateurSeeder::class,
+            DemandeSeeder::class
         ]);
     }
 }
