@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Notification extends Model
+{
+    protected $primaryKey = 'id_notification';
+
+    protected $fillable = [
+        'titre_notification',
+        'message_notification',
+        'date_notification',
+        'heure_notification',
+        'est_lue_notification',
+        'date_lecutre_notification',
+        'heure_lecture_notification',
+        'id_type_notification',
+        'id_client'
+    ];
+
+    public function typeNotification(): BelongsTo
+    {
+        return $this->belongsTo(TypeNotification::class, 'id_type_notification', 'id_type_notification');
+    }
+}
