@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DemandeController;
+use App\Http\Controllers\JourController;
+use App\Http\Controllers\DemandeReservationController;
 
 // auth routes
 Route::post('/register', [RegisteredUserController::class, 'store']);
@@ -20,12 +22,12 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
 
 // booking routes
 Route::get('/services', [BookingController::class, 'getServices']);
-Route::get('/availability', [BookingController::class, 'checkAvailability']);
-Route::post('/demande-reservation', [BookingController::class, 'store']);
 Route::middleware(['auth:sanctum'])->get('/my-bookings', [BookingController::class, 'myBookings']);
+Route::post('/recuperation-horaire-disponible', [JourController::class, 'recuperHoraireDisponible'])->name('recuperation-horaire-disponible');
+Route::middleware(['auth:sanctum'])->post('/demander-reservation-user', [DemandeReservationController::class, 'enregistrerDemandeReservationUser'])->name('demander-reservation');
 
 // demande routes
-Route::get('/demands', [DemandeController::class, 'index']);
+Route::middleware(['auth:sanctum'])->get('/demands', [DemandeController::class, 'index']);
 Route::put('/demands/{id}', [DemandeController::class, 'update']);
 
 
