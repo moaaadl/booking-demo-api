@@ -27,7 +27,7 @@ Route::post('/recuperation-horaire-disponible', [JourController::class, 'recuper
 Route::middleware(['auth:sanctum'])->post('/demander-reservation-user', [DemandeReservationController::class, 'enregistrerDemandeReservationUser'])->name('demander-reservation');
 
 // demande routes
-Route::get('/demands', [DemandeController::class, 'index']);
+Route::middleware(['auth:sanctum'])->get('/demands', [DemandeController::class, 'index']);
 Route::put('/demands/{id}', [DemandeController::class, 'update']);
 
 
