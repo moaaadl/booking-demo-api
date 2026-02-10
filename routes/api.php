@@ -21,12 +21,14 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
 // booking routes
 Route::get('/services', [BookingController::class, 'getServices']);
 Route::get('/availability', [BookingController::class, 'checkAvailability']);
-Route::post('/demande-reservation', [BookingController::class, 'store']);
+Route::middleware(['auth:sanctum'])->post('/demande-reservation', [BookingController::class, 'store']);
 Route::middleware(['auth:sanctum'])->get('/my-bookings', [BookingController::class, 'myBookings']);
 
 // demande routes
-Route::get('/demands', [DemandeController::class, 'index']);
-Route::put('/demands/{id}', [DemandeController::class, 'update']);
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/demands', [DemandeController::class, 'index']);
+    Route::put('/demands/{id}', [DemandeController::class, 'update']);
+});
 
 
 
