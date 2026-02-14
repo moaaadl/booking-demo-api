@@ -16,6 +16,7 @@ class DemandeController extends Controller
 
         $demandes=DemandeReservation::whereIn('demande_reservations.id_client', $id_clients)
         ->join('services', 'demande_reservations.id_service', '=', 'services.id_service')
+        ->orderBy('demande_reservations.date_demande_reservation', 'desc')
         ->get();
 
 
