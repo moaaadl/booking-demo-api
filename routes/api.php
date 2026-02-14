@@ -8,6 +8,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DemandeController;
 use App\Http\Controllers\JourController;
 use App\Http\Controllers\DemandeReservationController;
+use App\Http\Controllers\PushTokenController;
 
 // auth routes
 Route::post('/register', [RegisteredUserController::class, 'store']);
@@ -30,5 +31,4 @@ Route::middleware(['auth:sanctum'])->post('/demander-reservation-user', [Demande
 Route::middleware(['auth:sanctum'])->get('/demands', [DemandeController::class, 'index']);
 Route::put('/demands/{id}', [DemandeController::class, 'update']);
 
-
-
+Route::middleware('auth:sanctum')->post('/push-tokens/register', [PushTokenController::class, 'store']);
