@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Client;
 
 class ProfileController extends Controller
 {
@@ -17,6 +18,7 @@ class ProfileController extends Controller
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
                 'telephone' => $user->telephone,
+                'client' => Client::where('id_user', $user->id)->first(),
                 'created_at' => $user->created_at,
                 'updated_at' => $user->updated_at,
             ],

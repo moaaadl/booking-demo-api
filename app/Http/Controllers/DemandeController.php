@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Models\Client;
 use App\Models\DemandeReservation;
+use App\Models\Client;
 
 class DemandeController extends Controller
 {
@@ -19,7 +19,7 @@ class DemandeController extends Controller
         ->get();
 
 
-        return response()->json($demandes);
+        return response()->json($demandes, 200);
     }
 
     public function update(Request $request, $id)
