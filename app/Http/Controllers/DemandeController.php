@@ -4,21 +4,22 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\DemandeReservation;
+use App\Models\Client;
 
 class DemandeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $demandes = DB::table('demande_reservations')
-            ->join('services', 'demande_reservations.id_service', '=', 'services.id_service')
-            ->select(
-                'demande_reservations.*', 
-                'services.libelle_service', 
-                'services.prix_service'
-            )
-            ->get();
+        $user= $request->user();
+        $id_clients = Client::where('id_user', $user->id)->pluck('id_client');
 
-        return response()->json($demandes);
+        $demandes=DemandeReservation::whereIn('demande_reservations.id_client', $id_clients)
+        ->join('services', 'demande_reservations.id_service', '=', 'services.id_service')
+        ->get();
+
+
+        return response()->json($demandes, 200);
     }
 
     public function update(Request $request, $id)
