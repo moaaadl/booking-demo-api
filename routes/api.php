@@ -24,6 +24,14 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
 Route::get('/test', function () {
     return "salaam";
 });
+Route::middleware('auth:sanctum')->post('/test-notification', function (Request $request) {
+        $service = new \App\Services\ExpoNotificationService();
+        return $service->sendToUser(
+            $request->user(),
+            "Test Notification",
+            "It works! M1, M2, and M3 are operational. 🚀"
+        );
+});
 
 // booking routes
 Route::get('/services', [BookingController::class, 'getServices']);
