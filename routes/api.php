@@ -8,6 +8,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DemandeController;
 use App\Http\Controllers\JourController;
 use App\Http\Controllers\DemandeReservationController;
+use App\Http\Controllers\PushTokenController;
 
 // auth routes
 Route::post('/register', [RegisteredUserController::class, 'store']);
@@ -18,6 +19,10 @@ Route::middleware(['auth:sanctum'])->get('/profile', [ProfileController::class, 
 Route::middleware(['auth:sanctum'])->post('/change-password', [ProfileController::class, 'updatePassword']);
 Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
     return $request->user();
+})->middleware('auth:sanctum');
+
+Route::get('/test', function () {
+    return "salaam";
 });
 
 // booking routes
@@ -30,5 +35,4 @@ Route::middleware(['auth:sanctum'])->post('/demander-reservation-user', [Demande
 Route::middleware(['auth:sanctum'])->get('/demands', [DemandeController::class, 'index']);
 Route::put('/demands/{id}', [DemandeController::class, 'update']);
 
-
-
+Route::middleware('auth:sanctum')->post('/push-tokens/register', [PushTokenController::class, 'store']);
