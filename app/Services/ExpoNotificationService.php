@@ -26,13 +26,17 @@ class ExpoNotificationService
                 'to' => $token,
                 'title' => $title,
                 'body' => $body,
-                'data' => $data, // Custom data (e.g., ['id' => 1])
+                'data' => $data,
                 'sound' => 'default',
+                'channelId' => 'default', // Essentiel pour Android 8+
+                'priority' => 'high',     // Pour s'assurer que la notification s'affiche immédiatement
+                '_displayInForeground' => true, // Pour Expo
             ];
         }
 
         // 3. Send to Expo via HTTP POST
-        $response = Http::post('https://exp.host/--/api/v2/push/send', $messages);
+        // Désactivation de la vérification SSL (curl error 60) pour l'environnement de développement local
+        $response = Http::withOptions(['verify' => false])->post('https://exp.host/--/api/v2/push/send', $messages);
 
         return $response->json();
     }
