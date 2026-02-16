@@ -9,6 +9,7 @@ use App\Http\Controllers\DemandeController;
 use App\Http\Controllers\JourController;
 use App\Http\Controllers\DemandeReservationController;
 use App\Http\Controllers\PushTokenController;
+use App\Http\Controllers\ReservationApprovalController;
 
 // auth routes
 Route::post('/register', [RegisteredUserController::class, 'store']);
@@ -30,6 +31,7 @@ Route::get('/services', [BookingController::class, 'getServices']);
 Route::middleware(['auth:sanctum'])->get('/my-bookings', [BookingController::class, 'myBookings']);
 Route::post('/recuperation-horaire-disponible', [JourController::class, 'recuperHoraireDisponible'])->name('recuperation-horaire-disponible');
 Route::middleware(['auth:sanctum'])->post('/demander-reservation-user', [DemandeReservationController::class, 'enregistrerDemandeReservationUser'])->name('demander-reservation');
+Route::middleware(['auth:sanctum'])->post('/reservations/{reservation}/approve', [ReservationApprovalController::class, 'approve']);
 
 // demande routes
 Route::middleware(['auth:sanctum'])->get('/demands', [DemandeController::class, 'index']);
