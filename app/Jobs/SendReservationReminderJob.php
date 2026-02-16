@@ -26,13 +26,13 @@ class SendReservationReminderJob implements ShouldQueue
 
     public function handle(ReservationNotificationService $notificationService): void
     {
-        // Deduplication: check if we already sent a reminder for this reservation
+        // Déduplication : vérifier si nous avons déjà envoyé un rappel pour cette réservation
         $alreadySent = Notification::where('id_reservation', $this->reservationId)
             ->where('id_type_notification', ReservationNotificationService::TYPE_RAPPEL_RESERVATION)
             ->exists();
 
         if ($alreadySent) {
-            Log::info('Skipping duplicate reminder (already sent)', [
+            Log::info('Rappel dupliqué ignoré (déjà envoyé)', [
                 'reservation_id' => $this->reservationId,
             ]);
             return;
@@ -43,14 +43,14 @@ class SendReservationReminderJob implements ShouldQueue
             ->first();
 
         if (!$reservation) {
-            Log::warning('Reservation not found for reminder job', [
+            Log::warning('Réservation introuvable pour le job de rappel', [
                 'reservation_id' => $this->reservationId,
             ]);
             return;
         }
 
         if ((int) $reservation->id_status_reservation !== ReservationNotificationService::STATUS_RESERVATION_CONFIRMEE) {
-            Log::info('Skipping reminder for non-confirmed reservation', [
+            Log::info('Rappel ignoré pour une réservation non confirmée', [
                 'reservation_id' => $reservation->id_reservation,
                 'status' => $reservation->id_status_reservation,
             ]);
@@ -67,7 +67,7 @@ class SendReservationReminderJob implements ShouldQueue
 
     public function failed(\Throwable $exception): void
     {
-        Log::error('Reminder job failed after retries', [
+        Log::error('Échec du job de rappel après plusieurs tentatives', [
             'reservation_id' => $this->reservationId,
             'error' => $exception->getMessage(),
         ]);

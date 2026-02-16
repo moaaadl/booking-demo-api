@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 class RegisterRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Détermine si l'utilisateur est autorisé à effectuer cette demande.
      */
     public function authorize(): bool
     {
@@ -15,9 +15,7 @@ class RegisterRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * Règles de validation pour la demande.
      */
     public function rules(): array
     {
@@ -30,16 +28,19 @@ class RegisterRequest extends FormRequest
         ];
     }
 
+    /**
+     * Messages d'erreur personnalisés.
+     */
     public function messages(): array
     {
         return [
             'nom.required' => 'Le nom est obligatoire.',
-            'prenom.required' => 'Le prenom est obligatoire.',
-            'telephone.required' => 'Le numero de telephone est obligatoire.',
-            'telephone.regex' => 'Le numero doit commencer par 6 ou 7 et contenir 9 chiffres.',
-            'telephone.unique' => 'Ce numero est deja utilise.',
+            'prenom.required' => 'Le prénom est obligatoire.',
+            'telephone.required' => 'Le numéro de téléphone est obligatoire.',
+            'telephone.regex' => 'Le numéro doit commencer par 6 ou 7 et contenir 9 chiffres.',
+            'telephone.unique' => 'Ce numéro est déjà utilisé.',
             'password.required' => 'Le mot de passe est obligatoire.',
-            'password.min' => 'Le mot de passe doit contenir au moins 6 caracteres.',
+            'password.min' => 'Le mot de passe doit contenir au moins 6 caractères.',
             'password.regex' => 'Le mot de passe doit contenir au moins une majuscule et un chiffre.',
             'confirmPassword.required' => 'La confirmation du mot de passe est obligatoire.',
             'confirmPassword.same' => 'La confirmation du mot de passe ne correspond pas.',
@@ -50,8 +51,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'nom' => 'nom',
-            'prenom' => 'prenom',
-            'telephone' => 'telephone',
+            'prenom' => 'prénom',
+            'telephone' => 'téléphone',
             'password' => 'mot de passe',
             'confirmPassword' => 'confirmation du mot de passe',
         ];

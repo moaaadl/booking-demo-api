@@ -10,18 +10,18 @@ use Illuminate\Support\Facades\Log;
 class ExpoNotificationService
 {
     /**
-     * Sends a notification to all devices belonging to a user.
+     * Envoie une notification à tous les appareils d'un utilisateur.
      */
     public function sendToUser(User $user, string $title, string $body, array $data = [], ?string $titleEn = null, ?string $bodyEn = null)
     {
-        // 1. Get all tokens with their locale for this user
+        // 1. Récupérer tous les tokens de l'utilisateur avec leur locale
         $pushTokens = $user->pushTokens()->get(['token', 'locale']);
 
         if ($pushTokens->isEmpty()) {
-            return ["status" => "error", "message" => "No tokens found for this user."];
+            return ["status" => "error", "message" => "Aucun token trouvé pour cet utilisateur."];
         }
 
-        // 2. Prepare the Expo Payload — pick language per device
+        // 2. Préparer le payload Expo — choisir la langue selon l'appareil
         $messages = [];
         foreach ($pushTokens as $pt) {
             $isEn = ($pt->locale === 'en') && $titleEn && $bodyEn;
@@ -42,7 +42,7 @@ class ExpoNotificationService
             ];
         }
 
-        // 3. Send to Expo via HTTP POST
+        // 3. Envoyer à Expo via HTTP POST
         // Désactivation de la vérification SSL (curl error 60) pour l'environnement de développement local
         $response = Http::withOptions(['verify' => false])
             ->withHeaders([
@@ -51,15 +51,15 @@ class ExpoNotificationService
             ])
             ->post('https://exp.host/--/api/v2/push/send', $messages);
             
-        // Log de la réponse pour le débogage (rechercher dans storage/logs/laravel.log)
-        Log::info('Expo Push Response: ' . $response->body());
+        // Log de la réponse pour débogage
+        Log::info('Réponse Expo Push: ' . $response->body());
 
-        // Cleanup invalid/expired tokens
+        // Nettoyage des tokens invalides/expirés
         $responsePayload = $response->json();
         $invalidTokens = $this->extractInvalidTokens($messages, $responsePayload);
         if (!empty($invalidTokens)) {
             PushToken::whereIn('token', $invalidTokens)->delete();
-            Log::info('Removed invalid push tokens', ['tokens' => $invalidTokens]);
+            Log::info('Suppression des tokens invalides', ['tokens' => $invalidTokens]);
         }
 
         return $response->json();
@@ -82,7 +82,7 @@ class ExpoNotificationService
                 $invalid[] = $messages[$index]['to'];
             }
 
-            Log::warning('Expo push delivery error', [
+            Log::warning('Erreur livraison Expo Push', [
                 'token' => $messages[$index]['to'] ?? null,
                 'error' => $error,
                 'result' => $result,

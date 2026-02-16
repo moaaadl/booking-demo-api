@@ -7,6 +7,9 @@ use App\Models\PushToken;
 
 class PushTokenController extends Controller
 {
+    /**
+     * Enregistre le token Expo Push pour un utilisateur.
+     */
     public function store(Request $request)
     {
         $request->validate([
@@ -16,7 +19,7 @@ class PushTokenController extends Controller
             'locale' => 'nullable|string|max:10',
         ]);
 
-        // This prevents duplicate tokens for the same user
+        // Evite les doublons de tokens pour le même utilisateur
         $token = PushToken::updateOrCreate(
             ['token' => $request->token],
             [
@@ -27,6 +30,6 @@ class PushTokenController extends Controller
             ]
         );
 
-        return response()->json(['message' => 'Token registered successfully', 'data' => $token]);
+        return response()->json(['message' => 'Token enregistré avec succès', 'data' => $token]);
     }
 }

@@ -8,14 +8,14 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// ─── Scheduled Tasks ──────────────────────────────────────────
+// ─── Tâches Planifiées ──────────────────────────────────────────
 
-// Poll for admin status changes every minute
+// Vérifier les changements de statut administrateur chaque minute
 Schedule::command('notifications:check-status-changes')
     ->everyMinute()
     ->withoutOverlapping();
 
-// Daily reminder for tomorrow's confirmed reservations
+// Rappel quotidien pour les réservations confirmées de demain (à 08h00)
 Schedule::command('reservations:send-reminders')
     ->dailyAt('08:00')
     ->withoutOverlapping();

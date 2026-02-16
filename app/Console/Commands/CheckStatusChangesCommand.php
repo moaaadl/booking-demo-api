@@ -14,7 +14,7 @@ class CheckStatusChangesCommand extends Command
 {
     protected $signature = 'notifications:check-status-changes';
 
-    protected $description = 'Poll for demande/reservation status changes made by admin and send notifications to users.';
+    protected $description = 'Vérifier les changements de statut des demandes/réservations effectués par l\'administrateur et envoyer des notifications aux utilisateurs.';
 
     public function __construct(private readonly ReservationNotificationService $notificationService)
     {
@@ -23,18 +23,18 @@ class CheckStatusChangesCommand extends Command
 
     public function handle(): int
     {
-        $since = Carbon::now()->subMinutes(6); // 6 min window to avoid race conditions with 5-min schedule
-        $this->info("Checking status changes since {$since->toDateTimeString()}");
+        $since = Carbon::now()->subMinutes(6); // Fenêtre de 6 min pour éviter les conditions de concurrence avec le planning de 5 min
+        $this->info("Vérification des changements de statut depuis {$since->toDateTimeString()}");
 
         $demandeCount = $this->processDemandeChanges($since);
         $reservationCount = $this->processReservationChanges($since);
 
         $total = $demandeCount + $reservationCount;
-        Log::info('Status change check complete', [
-            'demande_notifications'     => $demandeCount,
-            'reservation_notifications' => $reservationCount,
+        Log::info('Vérification des changements de statut terminée', [
+            'notifications_demande'     => $demandeCount,
+            'notifications_reservation' => $reservationCount,
         ]);
-        $this->info("Sent {$total} notification(s).");
+        $this->info("{$total} notification(s) envoyée(s).");
 
         return Command::SUCCESS;
     }
@@ -43,7 +43,7 @@ class CheckStatusChangesCommand extends Command
     {
         $count = 0;
 
-        // Find demandes that were recently updated and are no longer "En Attente" (status != 1)
+        // Trouver les demandes récemment mises à jour et qui ne sont plus "En Attente" (statut != 1)
         $demandes = DemandeReservation::with(['client.user'])
             ->where('updated_at', '>=', $since)
             ->whereIn('id_status_demande', [
@@ -58,7 +58,7 @@ class CheckStatusChangesCommand extends Command
             $typeId = $this->mapDemandeStatusToNotificationType($demande->id_status_demande);
             if ($typeId === null) continue;
 
-            // Check if we already sent this specific notification
+            // Vérifier si nous avons déjà envoyé cette notification spécifique
             $alreadySent = Notification::where('id_demande_reservation', $demande->id_demande_reservation)
                 ->where('id_type_notification', $typeId)
                 ->exists();
@@ -81,7 +81,7 @@ class CheckStatusChangesCommand extends Command
     {
         $count = 0;
 
-        // Find reservations that were recently cancelled
+        // Trouver les réservations récemment annulées
         $reservations = Reservation::with(['client.user'])
             ->where('updated_at', '>=', $since)
             ->where('id_status_reservation', ReservationNotificationService::STATUS_RESERVATION_ANNULEE)

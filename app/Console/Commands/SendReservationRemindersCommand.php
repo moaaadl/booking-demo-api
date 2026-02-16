@@ -13,7 +13,7 @@ class SendReservationRemindersCommand extends Command
 {
     protected $signature = 'reservations:send-reminders';
 
-    protected $description = 'Send reminder notifications for confirmed reservations happening tomorrow.';
+    protected $description = 'Envoyer des notifications de rappel pour les réservations confirmées prévues demain.';
 
     public function __construct(private readonly ReservationNotificationService $notificationService)
     {
@@ -23,7 +23,7 @@ class SendReservationRemindersCommand extends Command
     public function handle(): int
     {
         $tomorrow = Carbon::tomorrow();
-        $this->info(sprintf('Scanning confirmed reservations for %s', $tomorrow->toDateString()));
+        $this->info(sprintf('Recherche des réservations confirmées pour le %s', $tomorrow->toDateString()));
 
         $reservations = Reservation::with(['client.user'])
             ->whereDate('date_reservation', $tomorrow)
@@ -33,13 +33,13 @@ class SendReservationRemindersCommand extends Command
         $count = 0;
 
         foreach ($reservations as $reservation) {
-            // Deduplication: skip if we already sent a reminder
+            // Déduplication : ignorer si nous avons déjà envoyé un rappel
             $alreadySent = Notification::where('id_reservation', $reservation->id_reservation)
                 ->where('id_type_notification', ReservationNotificationService::TYPE_RAPPEL_RESERVATION)
                 ->exists();
 
             if ($alreadySent) {
-                $this->info("Skipping reservation #{$reservation->id_reservation} — reminder already sent.");
+                $this->info("Ignorer la réservation #{$reservation->id_reservation} — rappel déjà envoyé.");
                 continue;
             }
 
@@ -47,12 +47,12 @@ class SendReservationRemindersCommand extends Command
             $count++;
         }
 
-        Log::info('Reservation reminder dispatch complete', [
+        Log::info('Envoi des rappels de réservation terminé', [
             'date'  => $tomorrow->toDateString(),
-            'sent'  => $count,
+            'envoyés'  => $count,
         ]);
 
-        $this->info("Sent {$count} reminder(s).");
+        $this->info("{$count} rappel(s) envoyé(s).");
 
         return Command::SUCCESS;
     }

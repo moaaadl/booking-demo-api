@@ -11,7 +11,7 @@ class NotificationController extends Controller
 {
     /**
      * GET /api/notifications
-     * Returns all notifications for the authenticated user's client, newest first.
+     * Retourne toutes les notifications du client authentifié, du plus récent au plus ancien.
      */
     public function index(Request $request)
     {
@@ -48,7 +48,7 @@ class NotificationController extends Controller
 
     /**
      * POST /api/notifications/mark-read
-     * Marks all notifications for the authenticated user as read.
+     * Marque toutes les notifications de l'utilisateur comme lues.
      */
     public function markAllRead(Request $request)
     {

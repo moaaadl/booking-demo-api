@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 
 class ReservationNotificationService
 {
-    // Status IDs (matching seeders)
+    // Statuts (correspondent aux seeders)
     public const STATUS_DEMANDE_EN_ATTENTE = 1;
     public const STATUS_DEMANDE_CONFIRMEE  = 2;
     public const STATUS_DEMANDE_REFUSEE    = 3;
@@ -21,7 +21,7 @@ class ReservationNotificationService
     public const STATUS_RESERVATION_REFUSEE   = 3;
     public const STATUS_RESERVATION_ANNULEE   = 4;
 
-    // Notification type IDs (matching TypeNotificationsSeeder)
+    // Types de Notification (correspondent aux seeders TypeNotificationsSeeder)
     public const TYPE_NOUVELLE_DEMANDE          = 1;
     public const TYPE_DEMANDE_CONFIRMEE         = 2;
     public const TYPE_DEMANDE_REFUSEE           = 3;
@@ -34,7 +34,7 @@ class ReservationNotificationService
     {
     }
 
-    // ─── 1. User submits a new demande ─────────────────────────
+    // ─── 1. Nouvelle demande soumise par l'utilisateur ─────────────────
     public function sendNewDemandeNotification(DemandeReservation $demande): void
     {
         $user = $demande->client?->user;
@@ -46,7 +46,7 @@ class ReservationNotificationService
         $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
         $titleFr = 'Demande soumise';
-        $bodyFr  = "Votre demande de reservation {$service} pour le {$date} de {$start} à {$end} a été soumise avec succès.";
+        $bodyFr  = "Votre demande de réservation {$service} pour le {$date} de {$start} à {$end} a été soumise avec succès.";
 
         $titleEn = 'Request submitted';
         $bodyEn  = "Your reservation request for {$service} on {$date} from {$start} to {$end} has been submitted successfully.";
@@ -57,7 +57,7 @@ class ReservationNotificationService
         ], $demande->id_demande_reservation, null);
     }
 
-    // ─── 2. Admin confirms a demande ───────────────────────────
+    // ─── 2. Demande confirmée par l'admin ──────────────────────────────
     public function sendDemandeConfirmedNotification(DemandeReservation $demande): void
     {
         $user = $demande->client?->user;
@@ -69,7 +69,7 @@ class ReservationNotificationService
         $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
         $titleFr = 'Demande confirmée ✅';
-        $bodyFr  = "Votre demande de reservation {$service} pour le {$date} de {$start} à {$end} a été confirmée.";
+        $bodyFr  = "Votre demande de réservation {$service} pour le {$date} de {$start} à {$end} a été confirmée.";
 
         $titleEn = 'Request confirmed ✅';
         $bodyEn  = "Your reservation request for {$service} on {$date} from {$start} to {$end} has been confirmed.";
@@ -80,7 +80,7 @@ class ReservationNotificationService
         ], $demande->id_demande_reservation, null);
     }
 
-    // ─── 3. Admin refuses a demande ────────────────────────────
+    // ─── 3. Demande refusée par l'admin ────────────────────────────────
     public function sendDemandeRefusedNotification(DemandeReservation $demande): void
     {
         $user = $demande->client?->user;
@@ -92,7 +92,7 @@ class ReservationNotificationService
         $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
         $titleFr = 'Demande refusée ❌';
-        $bodyFr  = "Votre demande de reservation {$service} pour le {$date} de {$start} à {$end} a été refusée.";
+        $bodyFr  = "Votre demande de réservation {$service} pour le {$date} de {$start} à {$end} a été refusée.";
 
         $titleEn = 'Request refused ❌';
         $bodyEn  = "Your reservation request for {$service} on {$date} from {$start} to {$end} has been refused.";
@@ -103,7 +103,7 @@ class ReservationNotificationService
         ], $demande->id_demande_reservation, null);
     }
 
-    // ─── 4. Admin cancels a demande ────────────────────────────
+    // ─── 4. Demande annulée par l'admin ────────────────────────────────
     public function sendDemandeCancelledByAdminNotification(DemandeReservation $demande): void
     {
         $user = $demande->client?->user;
@@ -115,7 +115,7 @@ class ReservationNotificationService
         $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
         $titleFr = 'Demande annulée';
-        $bodyFr  = "Votre demande de reservation {$service} pour le {$date} de {$start} à {$end} a été annulée par l'administration.";
+        $bodyFr  = "Votre demande de réservation {$service} pour le {$date} de {$start} à {$end} a été annulée par l'administration.";
 
         $titleEn = 'Request cancelled';
         $bodyEn  = "Your reservation request for {$service} on {$date} from {$start} to {$end} has been cancelled by the administration.";
@@ -126,7 +126,7 @@ class ReservationNotificationService
         ], $demande->id_demande_reservation, null);
     }
 
-    // ─── 5. User cancels their own demande ─────────────────────
+    // ─── 5. Demande annulée par l'utilisateur ──────────────────────────
     public function sendUserCancelledDemandeNotification(DemandeReservation $demande): void
     {
         $user = $demande->client?->user;
@@ -138,7 +138,7 @@ class ReservationNotificationService
         $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
         $titleFr = 'Demande annulée';
-        $bodyFr  = "Vous avez annulé votre demande de reservation {$service} pour le {$date} de {$start} à {$end}.";
+        $bodyFr  = "Vous avez annulé votre demande de réservation {$service} pour le {$date} de {$start} à {$end}.";
 
         $titleEn = 'Request cancelled';
         $bodyEn  = "You have cancelled your reservation request for {$service} on {$date} from {$start} to {$end}.";
@@ -149,7 +149,7 @@ class ReservationNotificationService
         ], $demande->id_demande_reservation, null);
     }
 
-    // ─── 6. Reservation cancelled (by admin) ───────────────────
+    // ─── 6. Réservation annulée (par admin) ────────────────────────────
     public function sendReservationCancelledNotification(Reservation $reservation): void
     {
         $user = $reservation->client?->user;
@@ -170,7 +170,7 @@ class ReservationNotificationService
         ], null, $reservation->id_reservation);
     }
 
-    // ─── 7. Reservation reminder (tomorrow) ────────────────────
+    // ─── 7. Rappel de réservation (Service planifié) ───────────────────
     public function sendReminderNotification(Reservation $reservation): void
     {
         $user = $reservation->client?->user;
@@ -191,7 +191,7 @@ class ReservationNotificationService
         ], null, $reservation->id_reservation);
     }
 
-    // ─── Core dispatch helper ──────────────────────────────────
+    // ─── Méthode d'envoi centralisée ───────────────────────────────────
     private function dispatch(
         $user,
         string $titleFr,
@@ -204,17 +204,17 @@ class ReservationNotificationService
         ?int $demandeId,
         ?int $reservationId
     ): void {
-        // 1. Send push notification via Expo (French by default for push)
+        // 1. Envoyer notification Push via Expo (multilingue supporté)
         try {
             $this->expoNotificationService->sendToUser($user, $titleFr, $bodyFr, $pushData, $titleEn, $bodyEn);
         } catch (\Throwable $e) {
-            Log::error('Push notification failed', [
+            Log::error('Echec notification Push', [
                 'user_id' => $user->id,
                 'error'   => $e->getMessage(),
             ]);
         }
 
-        // 2. Save in-app notification record with both languages
+        // 2. Sauvegarder la notification en base (historique in-app)
         try {
             $now = Carbon::now();
             Notification::create([
@@ -231,7 +231,7 @@ class ReservationNotificationService
                 'id_reservation'           => $reservationId,
             ]);
         } catch (\Throwable $e) {
-            Log::error('Failed to save notification record', [
+            Log::error('Echec enregistrement notification DB', [
                 'user_id' => $user->id,
                 'error'   => $e->getMessage(),
             ]);

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Handle an incoming authentication request.
+     * Gère une demande d'authentification entrante.
      */
     public function store(LoginRequest $request): \Illuminate\Http\JsonResponse
     {
@@ -19,19 +19,20 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
 
+        // Supprime les anciens tokens pour éviter l'accumulation
         $user->tokens()->delete();
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
-            'message' => 'Login successful',
+            'message' => 'Connexion réussie',
             'user' => $user,
             'token' => $token,
         ]);
     }
 
     /**
-     * Destroy an authenticated session.
+     * Détruit une session authentifiée.
      */
     public function destroy(Request $request): Response
     {

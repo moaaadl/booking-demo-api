@@ -10,35 +10,37 @@ use App\Http\Controllers\JourController;
 use App\Http\Controllers\DemandeReservationController;
 use App\Http\Controllers\PushTokenController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
-// auth routes
+// ─── Routes d'Authentification ─────────────────────────────────────
 Route::post('/register', [RegisteredUserController::class, 'store']);
-Route::post('/login', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'store']);
+Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 
-// profile routes
-Route::middleware(['auth:sanctum'])->get('/profile', [ProfileController::class, 'show']);
-Route::middleware(['auth:sanctum'])->post('/change-password', [ProfileController::class, 'updatePassword']);
-Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// ─── Routes Protégées (authentification requise) ───────────────────
+Route::middleware(['auth:sanctum'])->group(function () {
+    // Profil utilisateur
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::post('/change-password', [ProfileController::class, 'updatePassword']);
+    Route::get('/user', function (Request $request) { return $request->user(); });
 
-Route::get('/test', function () {
-    return "salaam";
+    // Réservations & Planning
+    Route::get('/my-bookings', [BookingController::class, 'myBookings']);
+    Route::post('/demander-reservation-user', [DemandeReservationController::class, 'enregistrerDemandeReservationUser'])->name('demander-reservation');
+    
+    // Gestion des demandes
+    Route::get('/demands', [DemandeController::class, 'index']);
+    Route::put('/demands/{id}', [DemandeController::class, 'update']);
+
+    // Notifications
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/mark-read', [NotificationController::class, 'markAllRead']);
+    
+    // Token Push Notifications
+    Route::post('/push-tokens/register', [PushTokenController::class, 'store']);
 });
 
-// booking routes
+// ─── Routes Publiques ──────────────────────────────────────────────
 Route::get('/services', [BookingController::class, 'getServices']);
-Route::middleware(['auth:sanctum'])->get('/my-bookings', [BookingController::class, 'myBookings']);
 Route::post('/recuperation-horaire-disponible', [JourController::class, 'recuperHoraireDisponible'])->name('recuperation-horaire-disponible');
-Route::middleware(['auth:sanctum'])->post('/demander-reservation-user', [DemandeReservationController::class, 'enregistrerDemandeReservationUser'])->name('demander-reservation');
 
-// demande routes
-Route::middleware(['auth:sanctum'])->get('/demands', [DemandeController::class, 'index']);
-Route::middleware(['auth:sanctum'])->put('/demands/{id}', [DemandeController::class, 'update']);
-
-// notification routes
-Route::middleware(['auth:sanctum'])->get('/notifications', [NotificationController::class, 'index']);
-Route::middleware(['auth:sanctum'])->post('/notifications/mark-read', [NotificationController::class, 'markAllRead']);
-
-// push token routes
-Route::middleware('auth:sanctum')->post('/push-tokens/register', [PushTokenController::class, 'store']);
+Route::get('/test', function () { return "API en ligne"; });
