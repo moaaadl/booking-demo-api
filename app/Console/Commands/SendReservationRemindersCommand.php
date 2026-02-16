@@ -2,23 +2,20 @@
 
 namespace App\Console\Commands;
 
-use App\Jobs\SendReservationReminderJob;
+use App\Models\Notification;
 use App\Models\Reservation;
 use App\Services\Notifications\ReservationNotificationService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Log;
 
 class SendReservationRemindersCommand extends Command
 {
     protected $signature = 'reservations:send-reminders';
 
-    protected $description = 'Dispatch reminder notifications for approved reservations happening tomorrow.';
+    protected $description = 'Send reminder notifications for confirmed reservations happening tomorrow.';
 
-    private const CHUNK_SIZE = 100;
-
-    public function __construct(private readonly Dispatcher $dispatcher)
+    public function __construct(private readonly ReservationNotificationService $notificationService)
     {
         parent::__construct();
     }
@@ -26,28 +23,36 @@ class SendReservationRemindersCommand extends Command
     public function handle(): int
     {
         $tomorrow = Carbon::tomorrow();
-        $this->info(sprintf('Scanning approved reservations for %s', $tomorrow->toDateString()));
+        $this->info(sprintf('Scanning confirmed reservations for %s', $tomorrow->toDateString()));
 
-        $query = Reservation::query()
-            ->with(['client.user'])
+        $reservations = Reservation::with(['client.user'])
             ->whereDate('date_reservation', $tomorrow)
-            ->where('id_status_reservation', ReservationNotificationService::STATUS_APPROVED);
+            ->where('id_status_reservation', ReservationNotificationService::STATUS_RESERVATION_CONFIRMEE)
+            ->get();
 
         $count = 0;
 
-        $query->chunkById(self::CHUNK_SIZE, function ($reservations) use (&$count) {
-            foreach ($reservations as $reservation) {
-                $this->dispatcher->dispatch(new SendReservationReminderJob($reservation->id_reservation));
-                $count++;
+        foreach ($reservations as $reservation) {
+            // Deduplication: skip if we already sent a reminder
+            $alreadySent = Notification::where('id_reservation', $reservation->id_reservation)
+                ->where('id_type_notification', ReservationNotificationService::TYPE_RAPPEL_RESERVATION)
+                ->exists();
+
+            if ($alreadySent) {
+                $this->info("Skipping reservation #{$reservation->id_reservation} — reminder already sent.");
+                continue;
             }
-        }, 'id_reservation');
+
+            $this->notificationService->sendReminderNotification($reservation);
+            $count++;
+        }
 
         Log::info('Reservation reminder dispatch complete', [
-            'date' => $tomorrow->toDateString(),
-            'dispatched_jobs' => $count,
+            'date'  => $tomorrow->toDateString(),
+            'sent'  => $count,
         ]);
 
-        $this->info("Dispatched {$count} reminder jobs.");
+        $this->info("Sent {$count} reminder(s).");
 
         return Command::SUCCESS;
     }

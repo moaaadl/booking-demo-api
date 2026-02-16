@@ -28,7 +28,9 @@ class DatabaseSeeder extends Seeder
             JoursSeeder::class,
             ServicesSeeder::class,
             ImcCalculateurSeeder::class,
-            DemandeSeeder::class
+            DemandeSeeder::class,
+            TypeNotificationsSeeder::class,
+            NotificationsSeeder::class,
         ]);
     }
 }

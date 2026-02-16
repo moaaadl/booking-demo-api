@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\Notification;
 use App\Models\Reservation;
 use App\Services\Notifications\ReservationNotificationService;
 use Illuminate\Bus\Queueable;
@@ -9,7 +10,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class SendReservationReminderJob implements ShouldQueue
@@ -26,8 +26,12 @@ class SendReservationReminderJob implements ShouldQueue
 
     public function handle(ReservationNotificationService $notificationService): void
     {
-        $sentKey = sprintf('reservation-reminder-sent-%s', $this->reservationId);
-        if (Cache::has($sentKey)) {
+        // Deduplication: check if we already sent a reminder for this reservation
+        $alreadySent = Notification::where('id_reservation', $this->reservationId)
+            ->where('id_type_notification', ReservationNotificationService::TYPE_RAPPEL_RESERVATION)
+            ->exists();
+
+        if ($alreadySent) {
             Log::info('Skipping duplicate reminder (already sent)', [
                 'reservation_id' => $this->reservationId,
             ]);
@@ -45,8 +49,8 @@ class SendReservationReminderJob implements ShouldQueue
             return;
         }
 
-        if ((int) $reservation->id_status_reservation !== ReservationNotificationService::STATUS_APPROVED) {
-            Log::info('Skipping reminder for non-approved reservation', [
+        if ((int) $reservation->id_status_reservation !== ReservationNotificationService::STATUS_RESERVATION_CONFIRMEE) {
+            Log::info('Skipping reminder for non-confirmed reservation', [
                 'reservation_id' => $reservation->id_reservation,
                 'status' => $reservation->id_status_reservation,
             ]);
@@ -54,8 +58,6 @@ class SendReservationReminderJob implements ShouldQueue
         }
 
         $notificationService->sendReminderNotification($reservation);
-
-        Cache::put($sentKey, true, now()->addDay());
     }
 
     public function backoff(): array

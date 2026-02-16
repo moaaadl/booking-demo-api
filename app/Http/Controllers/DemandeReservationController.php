@@ -192,6 +192,15 @@ class DemandeReservationController extends Controller
                 'id_client' => $validated['idClient'],
             ]);
 
+            // Send push notification for new demande
+            try {
+                $notificationService = app(\App\Services\Notifications\ReservationNotificationService::class);
+                $demande_reservation->load('client.user');
+                $notificationService->sendNewDemandeNotification($demande_reservation);
+            } catch (\Throwable $e) {
+                Log::warning('Failed to send new demande notification: ' . $e->getMessage());
+            }
+
             // 7. Return success response
             return response()->json([
                 'success' => true,

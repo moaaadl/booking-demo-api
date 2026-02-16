@@ -46,9 +46,17 @@ class ExpoNotificationService
             ->post('https://exp.host/--/api/v2/push/send', $messages);
             
         // Log de la réponse pour le débogage (rechercher dans storage/logs/laravel.log)
-        \Illuminate\Support\Facades\Log::info('Expo Push Response: ' . $response->body());
+        Log::info('Expo Push Response: ' . $response->body());
 
-        return $responses;
+        // Cleanup invalid/expired tokens
+        $responsePayload = $response->json();
+        $invalidTokens = $this->extractInvalidTokens($messages, $responsePayload);
+        if (!empty($invalidTokens)) {
+            PushToken::whereIn('token', $invalidTokens)->delete();
+            Log::info('Removed invalid push tokens', ['tokens' => $invalidTokens]);
+        }
+
+        return $response->json();
     }
 
     private function extractInvalidTokens(array $messages, mixed $responsePayload): array
