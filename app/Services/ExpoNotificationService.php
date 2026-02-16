@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
+use App\Models\PushToken;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class ExpoNotificationService
 {
@@ -46,6 +48,33 @@ class ExpoNotificationService
         // Log de la réponse pour le débogage (rechercher dans storage/logs/laravel.log)
         \Illuminate\Support\Facades\Log::info('Expo Push Response: ' . $response->body());
 
-        return $response->json();
+        return $responses;
+    }
+
+    private function extractInvalidTokens(array $messages, mixed $responsePayload): array
+    {
+        if (!is_array($responsePayload) || !isset($responsePayload['data'])) {
+            return [];
+        }
+
+        $invalid = [];
+        foreach ($responsePayload['data'] as $index => $result) {
+            if (!isset($result['status']) || $result['status'] === 'ok') {
+                continue;
+            }
+
+            $error = $result['details']['error'] ?? $result['message'] ?? null;
+            if (in_array($error, ['DeviceNotRegistered', 'InvalidCredentials'], true) && isset($messages[$index]['to'])) {
+                $invalid[] = $messages[$index]['to'];
+            }
+
+            Log::warning('Expo push delivery error', [
+                'token' => $messages[$index]['to'] ?? null,
+                'error' => $error,
+                'result' => $result,
+            ]);
+        }
+
+        return $invalid;
     }
 }
