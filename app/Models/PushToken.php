@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PushToken extends Model
 {
-    protected $fillable = ['user_id', 'token', 'device_name', 'platform'];
+    protected $fillable = ['user_id', 'token', 'device_name', 'platform', 'locale'];
 
     /**
      * Get the user that owns the token.

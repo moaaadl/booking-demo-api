@@ -12,27 +12,33 @@ class ExpoNotificationService
     /**
      * Sends a notification to all devices belonging to a user.
      */
-    public function sendToUser(User $user, string $title, string $body, array $data = [])
+    public function sendToUser(User $user, string $title, string $body, array $data = [], ?string $titleEn = null, ?string $bodyEn = null)
     {
-        // 1. Get all tokens for this user from the database
-        $tokens = $user->pushTokens()->pluck('token')->toArray();
+        // 1. Get all tokens with their locale for this user
+        $pushTokens = $user->pushTokens()->get(['token', 'locale']);
 
-        if (empty($tokens)) {
+        if ($pushTokens->isEmpty()) {
             return ["status" => "error", "message" => "No tokens found for this user."];
         }
 
-        // 3. Prepare the Expo Payload
+        // 2. Prepare the Expo Payload — pick language per device
         $messages = [];
-        foreach ($tokens as $token) {
+        foreach ($pushTokens as $pt) {
+            $isEn = ($pt->locale === 'en') && $titleEn && $bodyEn;
             $messages[] = [
-                'to' => $token,
-                'title' => $title,
-                'body' => $body,
-                'data' => (object)$data, // CASTING FORCE EN OBJET JSON {}
+                'to' => $pt->token,
+                'title' => $isEn ? $titleEn : $title,
+                'body' => $isEn ? $bodyEn : $body,
+                'data' => (object)array_merge($data, [
+                    'title_fr' => $title,
+                    'body_fr' => $body,
+                    'title_en' => $titleEn ?? $title,
+                    'body_en' => $bodyEn ?? $body,
+                ]),
                 'sound' => 'default',
-                'channelId' => 'default', // Essentiel pour Android 8+
-                'priority' => 'high',     // Pour s'assurer que la notification s'affiche immédiatement
-                '_displayInForeground' => true, // Pour Expo
+                'channelId' => 'default',
+                'priority' => 'high',
+                '_displayInForeground' => true,
             ];
         }
 

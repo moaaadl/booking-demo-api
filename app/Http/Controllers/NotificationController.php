@@ -25,14 +25,16 @@ class NotificationController extends Controller
             ->get()
             ->map(function ($n) {
                 return [
-                    'id'       => $n->id_notification,
-                    'title'    => $n->titre_notification,
-                    'message'  => $n->message_notification,
-                    'date'     => $n->date_notification,
-                    'time'     => $n->heure_notification,
-                    'read'     => (bool) $n->est_lue_notification,
-                    'type'     => $n->typeNotification?->designation_type_notification,
-                    'color'    => $n->typeNotification?->couleur_type_notification,
+                    'id'         => $n->id_notification,
+                    'title'      => $n->titre_notification,
+                    'title_en'   => $n->titre_notification_en,
+                    'message'    => $n->message_notification,
+                    'message_en' => $n->message_notification_en,
+                    'date'       => $n->date_notification,
+                    'time'       => $n->heure_notification,
+                    'read'       => (bool) $n->est_lue_notification,
+                    'type'       => $n->typeNotification?->designation_type_notification,
+                    'color'      => $n->typeNotification?->couleur_type_notification,
                 ];
             });
 

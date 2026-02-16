@@ -40,16 +40,18 @@ class ReservationNotificationService
         $user = $demande->client?->user;
         if (!$user) return;
 
-        $title = 'Demande soumise';
-        $body  = sprintf(
-            'Votre demande de reservation %s pour le %s de %s à %s a été soumise avec succès.',
-            $demande->service->libelle_service ?? $demande->code_demande_reservation,
-            optional($demande->date_demande_reservation)->format('d/m/Y'),
-            Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i'),
-            Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i')
-        );
+        $service = $demande->service->libelle_service ?? $demande->code_demande_reservation;
+        $date    = optional($demande->date_demande_reservation)->format('d/m/Y');
+        $start   = Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i');
+        $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
-        $this->dispatch($user, $title, $body, self::TYPE_NOUVELLE_DEMANDE, $demande->id_client, [
+        $titleFr = 'Demande soumise';
+        $bodyFr  = "Votre demande de reservation {$service} pour le {$date} de {$start} à {$end} a été soumise avec succès.";
+
+        $titleEn = 'Request submitted';
+        $bodyEn  = "Your reservation request for {$service} on {$date} from {$start} to {$end} has been submitted successfully.";
+
+        $this->dispatch($user, $titleFr, $bodyFr, $titleEn, $bodyEn, self::TYPE_NOUVELLE_DEMANDE, $demande->id_client, [
             'type' => 'nouvelle_demande',
             'demande_id' => $demande->id_demande_reservation,
         ], $demande->id_demande_reservation, null);
@@ -61,16 +63,18 @@ class ReservationNotificationService
         $user = $demande->client?->user;
         if (!$user) return;
 
-        $title = 'Demande confirmée ✅';
-        $body  = sprintf(
-            'Votre demande de reservation %s pour le %s de %s à %s a été confirmée.',
-            $demande->service->libelle_service ?? $demande->code_demande_reservation,
-            optional($demande->date_demande_reservation)->format('d/m/Y'),
-            Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i'),
-            Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i')
-        );
+        $service = $demande->service->libelle_service ?? $demande->code_demande_reservation;
+        $date    = optional($demande->date_demande_reservation)->format('d/m/Y');
+        $start   = Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i');
+        $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
-        $this->dispatch($user, $title, $body, self::TYPE_DEMANDE_CONFIRMEE, $demande->id_client, [
+        $titleFr = 'Demande confirmée ✅';
+        $bodyFr  = "Votre demande de reservation {$service} pour le {$date} de {$start} à {$end} a été confirmée.";
+
+        $titleEn = 'Request confirmed ✅';
+        $bodyEn  = "Your reservation request for {$service} on {$date} from {$start} to {$end} has been confirmed.";
+
+        $this->dispatch($user, $titleFr, $bodyFr, $titleEn, $bodyEn, self::TYPE_DEMANDE_CONFIRMEE, $demande->id_client, [
             'type' => 'demande_confirmee',
             'demande_id' => $demande->id_demande_reservation,
         ], $demande->id_demande_reservation, null);
@@ -82,16 +86,18 @@ class ReservationNotificationService
         $user = $demande->client?->user;
         if (!$user) return;
 
-        $title = 'Demande refusée ❌';
-        $body  = sprintf(
-            'Votre demande de reservation %s pour le %s de %s à %s a été refusée.',
-            $demande->service->libelle_service ?? $demande->code_demande_reservation,
-            optional($demande->date_demande_reservation)->format('d/m/Y'),
-            Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i'),
-            Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i')
-        );
+        $service = $demande->service->libelle_service ?? $demande->code_demande_reservation;
+        $date    = optional($demande->date_demande_reservation)->format('d/m/Y');
+        $start   = Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i');
+        $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
-        $this->dispatch($user, $title, $body, self::TYPE_DEMANDE_REFUSEE, $demande->id_client, [
+        $titleFr = 'Demande refusée ❌';
+        $bodyFr  = "Votre demande de reservation {$service} pour le {$date} de {$start} à {$end} a été refusée.";
+
+        $titleEn = 'Request refused ❌';
+        $bodyEn  = "Your reservation request for {$service} on {$date} from {$start} to {$end} has been refused.";
+
+        $this->dispatch($user, $titleFr, $bodyFr, $titleEn, $bodyEn, self::TYPE_DEMANDE_REFUSEE, $demande->id_client, [
             'type' => 'demande_refusee',
             'demande_id' => $demande->id_demande_reservation,
         ], $demande->id_demande_reservation, null);
@@ -103,16 +109,18 @@ class ReservationNotificationService
         $user = $demande->client?->user;
         if (!$user) return;
 
-        $title = 'Demande annulée';
-        $body  = sprintf(
-            'Votre demande de reservation %s pour le %s de %s à %s a été annulée par l\'administration.',
-            $demande->service->libelle_service ?? $demande->code_demande_reservation,
-            optional($demande->date_demande_reservation)->format('d/m/Y'),
-            Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i'),
-            Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i')
-        );
+        $service = $demande->service->libelle_service ?? $demande->code_demande_reservation;
+        $date    = optional($demande->date_demande_reservation)->format('d/m/Y');
+        $start   = Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i');
+        $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
-        $this->dispatch($user, $title, $body, self::TYPE_DEMANDE_ANNULEE_ADMIN, $demande->id_client, [
+        $titleFr = 'Demande annulée';
+        $bodyFr  = "Votre demande de reservation {$service} pour le {$date} de {$start} à {$end} a été annulée par l'administration.";
+
+        $titleEn = 'Request cancelled';
+        $bodyEn  = "Your reservation request for {$service} on {$date} from {$start} to {$end} has been cancelled by the administration.";
+
+        $this->dispatch($user, $titleFr, $bodyFr, $titleEn, $bodyEn, self::TYPE_DEMANDE_ANNULEE_ADMIN, $demande->id_client, [
             'type' => 'demande_annulee_admin',
             'demande_id' => $demande->id_demande_reservation,
         ], $demande->id_demande_reservation, null);
@@ -124,16 +132,18 @@ class ReservationNotificationService
         $user = $demande->client?->user;
         if (!$user) return;
 
-        $title = 'Demande annulée';
-        $body  = sprintf(
-            'Vous avez annulé votre demande de reservation %s pour le %s de %s à %s.',
-            $demande->service->libelle_service ?? $demande->code_demande_reservation,
-            optional($demande->date_demande_reservation)->format('d/m/Y'),
-            Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i'),
-            Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i')
-        );
+        $service = $demande->service->libelle_service ?? $demande->code_demande_reservation;
+        $date    = optional($demande->date_demande_reservation)->format('d/m/Y');
+        $start   = Carbon::parse($demande->horaire_debut_demande_reservation)->format('H:i');
+        $end     = Carbon::parse($demande->horaire_fin_demande_reservation)->format('H:i');
 
-        $this->dispatch($user, $title, $body, self::TYPE_DEMANDE_ANNULEE_CLIENT, $demande->id_client, [
+        $titleFr = 'Demande annulée';
+        $bodyFr  = "Vous avez annulé votre demande de reservation {$service} pour le {$date} de {$start} à {$end}.";
+
+        $titleEn = 'Request cancelled';
+        $bodyEn  = "You have cancelled your reservation request for {$service} on {$date} from {$start} to {$end}.";
+
+        $this->dispatch($user, $titleFr, $bodyFr, $titleEn, $bodyEn, self::TYPE_DEMANDE_ANNULEE_CLIENT, $demande->id_client, [
             'type' => 'demande_annulee_client',
             'demande_id' => $demande->id_demande_reservation,
         ], $demande->id_demande_reservation, null);
@@ -145,14 +155,16 @@ class ReservationNotificationService
         $user = $reservation->client?->user;
         if (!$user) return;
 
-        $title = 'Réservation annulée';
-        $body  = sprintf(
-            'Votre réservation %s du %s a été annulée par l\'administration.',
-            $reservation->service->libelle_service ?? $reservation->code_reservation,
-            optional($reservation->date_reservation)->format('d/m/Y')
-        );
+        $service = $reservation->service->libelle_service ?? $reservation->code_reservation;
+        $date    = optional($reservation->date_reservation)->format('d/m/Y');
 
-        $this->dispatch($user, $title, $body, self::TYPE_RESERVATION_ANNULEE, $reservation->id_client, [
+        $titleFr = 'Réservation annulée';
+        $bodyFr  = "Votre réservation {$service} du {$date} a été annulée par l'administration.";
+
+        $titleEn = 'Reservation cancelled';
+        $bodyEn  = "Your reservation for {$service} on {$date} has been cancelled by the administration.";
+
+        $this->dispatch($user, $titleFr, $bodyFr, $titleEn, $bodyEn, self::TYPE_RESERVATION_ANNULEE, $reservation->id_client, [
             'type' => 'reservation_annulee',
             'reservation_id' => $reservation->id_reservation,
         ], null, $reservation->id_reservation);
@@ -164,14 +176,16 @@ class ReservationNotificationService
         $user = $reservation->client?->user;
         if (!$user) return;
 
-        $title = 'Rappel de réservation';
-        $body  = sprintf(
-            'Rappel : vous avez une réservation %s demain à %s.',
-            $reservation->service->libelle_service ?? $reservation->code_reservation,
-            Carbon::parse($reservation->horaire_debut_reservation)->format('H:i')
-        );
+        $service = $reservation->service->libelle_service ?? $reservation->code_reservation;
+        $time    = Carbon::parse($reservation->horaire_debut_reservation)->format('H:i');
 
-        $this->dispatch($user, $title, $body, self::TYPE_RAPPEL_RESERVATION, $reservation->id_client, [
+        $titleFr = 'Rappel de réservation';
+        $bodyFr  = "Rappel : vous avez une réservation {$service} demain à {$time}.";
+
+        $titleEn = 'Reservation reminder';
+        $bodyEn  = "Reminder: you have a reservation for {$service} tomorrow at {$time}.";
+
+        $this->dispatch($user, $titleFr, $bodyFr, $titleEn, $bodyEn, self::TYPE_RAPPEL_RESERVATION, $reservation->id_client, [
             'type' => 'reservation_reminder',
             'reservation_id' => $reservation->id_reservation,
         ], null, $reservation->id_reservation);
@@ -180,17 +194,19 @@ class ReservationNotificationService
     // ─── Core dispatch helper ──────────────────────────────────
     private function dispatch(
         $user,
-        string $title,
-        string $body,
+        string $titleFr,
+        string $bodyFr,
+        string $titleEn,
+        string $bodyEn,
         int $typeId,
         ?int $clientId,
         array $pushData,
         ?int $demandeId,
         ?int $reservationId
     ): void {
-        // 1. Send push notification via Expo
+        // 1. Send push notification via Expo (French by default for push)
         try {
-            $this->expoNotificationService->sendToUser($user, $title, $body, $pushData);
+            $this->expoNotificationService->sendToUser($user, $titleFr, $bodyFr, $pushData, $titleEn, $bodyEn);
         } catch (\Throwable $e) {
             Log::error('Push notification failed', [
                 'user_id' => $user->id,
@@ -198,12 +214,14 @@ class ReservationNotificationService
             ]);
         }
 
-        // 2. Save in-app notification record
+        // 2. Save in-app notification record with both languages
         try {
             $now = Carbon::now();
             Notification::create([
-                'titre_notification'       => $title,
-                'message_notification'     => $body,
+                'titre_notification'       => $titleFr,
+                'message_notification'     => $bodyFr,
+                'titre_notification_en'    => $titleEn,
+                'message_notification_en'  => $bodyEn,
                 'date_notification'        => $now->toDateString(),
                 'heure_notification'       => $now->toTimeString(),
                 'est_lue_notification'     => false,

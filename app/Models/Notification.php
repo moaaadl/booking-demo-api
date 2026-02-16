@@ -11,7 +11,9 @@ class Notification extends Model
 
     protected $fillable = [
         'titre_notification',
+        'titre_notification_en',
         'message_notification',
+        'message_notification_en',
         'date_notification',
         'heure_notification',
         'est_lue_notification',

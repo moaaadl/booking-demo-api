@@ -13,6 +13,7 @@ class PushTokenController extends Controller
             'token' => 'required|string',
             'device_name' => 'nullable|string',
             'platform' => 'nullable|string',
+            'locale' => 'nullable|string|max:10',
         ]);
 
         // This prevents duplicate tokens for the same user
@@ -22,6 +23,7 @@ class PushTokenController extends Controller
                 'user_id' => $request->user()->id,
                 'device_name' => $request->device_name,
                 'platform' => $request->platform,
+                'locale' => $request->locale ?? 'fr',
             ]
         );
 
