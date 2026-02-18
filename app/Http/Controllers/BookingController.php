@@ -6,16 +6,20 @@ use Illuminate\Http\Request;
 use App\Models\Service;
 use App\Models\DemandeReservation;
 use App\Models\Client;
-use App\Models\Jour;
-use Carbon\Carbon;
 
 class BookingController extends Controller
 {
+    /**
+     * Retourne la liste des services actifs.
+     */
     public function getServices()
     {
         return Service::where('actif_service', true)->get();
     }
 
+    /**
+     * Retourne les réservations de l'utilisateur connecté (hors refusées/annulées).
+     */
     public function myBookings(Request $request)
     {
         $user = auth()->user();
@@ -29,7 +33,7 @@ class BookingController extends Controller
         }
 
         $bookings = DemandeReservation::where('id_client', $client->id_client)
-            ->whereNotIn('id_status_demande', [3, 4])
+            ->whereNotIn('id_status_demande', [3, 4]) // 3: Refusée, 4: Annulée
             ->select('date_demande_reservation as date', 'id_status_demande as status')
             ->get();
 

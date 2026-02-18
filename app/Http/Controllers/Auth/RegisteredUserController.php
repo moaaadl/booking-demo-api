@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Hash;
 
 class RegisteredUserController extends Controller
 {
+    /**
+     * Gère l'inscription d'un nouvel utilisateur.
+     */
     public function store(Request $request): \Illuminate\Http\JsonResponse
     {
         $request->validate([
@@ -37,29 +40,31 @@ class RegisteredUserController extends Controller
             'password.required' => 'Le mot de passe est obligatoire.',
         ]);
 
+        // Création de l'utilisateur
         $user = User::create([
             'last_name' => $request->last_name,
             'first_name' => $request->first_name,
             'email' => null,
-            'telephone' => "0".$request->telephone,
+            'telephone' => "0" . $request->telephone,
             'password' => Hash::make($request->password),
-            'id_role' => 2
+            'id_role' => 2 // Rôle client par défaut
         ]);
 
+        // Génération du code client
         $dernier_client = Client::orderBy('id_client', 'desc')->first();
-        if ($dernier_client) {
-            $dernier_code_client = $dernier_client->code_client;
-            $partie_numero_code_client = explode('-', $dernier_code_client);
-            $numero_code_client = $partie_numero_code_client[1] + 1;
-            $nouveau_code_client = "CL-" . $numero_code_client;
-        } else {
-            $nouveau_code_client = "CL-1";
+        $numero = 1;
+
+        if ($dernier_client && preg_match('/^CL-(\\d+)$/', $dernier_client->code_client, $matches)) {
+            $numero = intval($matches[1]) + 1;
         }
 
+        $nouveau_code_client = "CL-" . $numero;
+
+        // Création de la fiche client associée
         Client::create([
             'nom_client' => $request->last_name,
             'prenom_client' => $request->first_name,
-            'telephone_client' => "0".$request->telephone,
+            'telephone_client' => "0" . $request->telephone,
             'possede_compte_utilisateur_client' => 1,
             'code_client' => $nouveau_code_client,
             'compte_client_active' => 1,

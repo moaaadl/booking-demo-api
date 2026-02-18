@@ -8,14 +8,19 @@ use Exception;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use DateTime;
+use DateInterval;
 
 class JourController extends Controller
 {
+    /**
+     * Récupère les créneaux horaires disponibles pour une date donnée.
+     * Prend en compte le fuseau horaire du Maroc (Africa/Casablanca).
+     */
     public function recuperHoraireDisponible(Request $request)
     {
         if ($request->date < Carbon::now()->format('Y-m-d')) {
             return response()->json([
-                "message" => "la date doit être supérieure ou égale à la date actuelle",
+                "message" => "La date doit être supérieure ou égale à la date actuelle",
                 "modal1" => false
             ], 400);
         }
@@ -27,45 +32,42 @@ class JourController extends Controller
 
             if ($jour) {
                 $liste_horaires = [];
-                $heure_heure_debut = (int) $jour->heure_debut_jour->format('G');
-                $minutes_heure_debut = (int) $jour->heure_debut_jour->format('i');
-                $heure_debut_jour_en_min = ($heure_heure_debut * 60) + $minutes_heure_debut;
+                
+                // Calcul des minutes de début et fin de journée
+                $heure_debut_jour_en_min = ($jour->heure_debut_jour->format('G') * 60) + (int)$jour->heure_debut_jour->format('i');
+                $heure_fin_jour_en_min = ($jour->heure_fin_jour->format('G') * 60) + (int)$jour->heure_fin_jour->format('i');
 
-                $heure_heure_fin = (int) $jour->heure_fin_jour->format('G');
-                $minutes_heure_fin = (int) $jour->heure_fin_jour->format('i');
-                $heure_fin_jour_en_min = ($heure_heure_fin * 60) + $minutes_heure_fin;
-
-                // Get the current time in Morocco's timezone
+                // Heure actuelle au Maroc
                 $currentTime = new DateTime('now', new DateTimeZone('Africa/Casablanca'));
-                // Round the current time to the start of the hour (e.g., 11:00 if it's 11:45)
+                // Arrondi à l'heure pile précédente (ex: 11:45 -> 11:00) pour comparaison large
                 $currentTime->setTime((int)$currentTime->format('G'), 0);
 
-                // For storing the list of available times
-                for ($i = $heure_debut_jour_en_min; $i < $heure_fin_jour_en_min; $i = $i + $jour->valeur_interval_jour) {
+                // Génération des créneaux
+                for ($i = $heure_debut_jour_en_min; $i < $heure_fin_jour_en_min; $i += $jour->valeur_interval_jour) {
                     $heure_debut = $i;
                     $heure_fin = ($i + $jour->valeur_interval_jour);
                     $disabled = false;
 
+                    // Si c'est aujourd'hui, on désactive les créneaux passés
                     if ($request->date == Carbon::now()->format('Y-m-d')) {
-                        // Create DateTime instance for the current slot time
                         $slotStartTime = new DateTime();
                         $slotStartTime->setTime(floor($heure_debut / 60), $heure_debut % 60);
 
+                        // Créneau désactivé si déjà passé ou trop proche
                         $timeHourAhead = clone $currentTime;
-                        $timeHourAhead->add(new \DateInterval('PT' . $jour->valeur_interval_jour . 'M'));
+                        $timeHourAhead->add(new DateInterval('PT' . $jour->valeur_interval_jour . 'M'));
+                        
                         if ($slotStartTime <= $currentTime || ($slotStartTime > $currentTime && $slotStartTime <= $timeHourAhead)) {
                             $disabled = true;
                         }
                     }
 
-                    $horaire = [
+                    $liste_horaires[] = [
                         "heure_debut" => $heure_debut,
                         "heure_fin" => $heure_fin,
                         "disabled" => $disabled,
                         "color" => $disabled ? "gray" : "green"
                     ];
-
-                    array_push($liste_horaires, $horaire);
                 }
 
                 return response()->json([
@@ -73,9 +75,8 @@ class JourController extends Controller
                     "hour" => $currentTime->format('H:i'),
                 ], 200);
             } else {
-                $jour_non_programme = true;
                 return response()->json([
-                    "jour_non_programme" => $jour_non_programme
+                    "jour_non_programme" => true
                 ], 200);
             }
         } catch (Exception $e) {

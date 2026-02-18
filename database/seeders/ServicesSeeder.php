@@ -50,6 +50,26 @@ class ServicesSeeder extends Seeder
                 'nombre_limite_reservation_service_par_intervalle' => 1,
                 'actif_service' => 1,
             ],
+            [
+                'id_service' => 5,
+                'code_service' => "#massage_relax",
+                'libelle_service' => "Massage relaxant",
+                'couleur_service' => "#B266FF",
+                'id_categorie_service' => 1,
+                'prix_service' => 300,
+                'nombre_limite_reservation_service_par_intervalle' => 1,
+                'actif_service' => 1,
+            ],
+            [
+                'id_service' => 6,
+                'code_service' => "#massage_therapeutique",
+                'libelle_service' => "Massage thérapeutique",
+                'couleur_service' => "#FF6FB1",
+                'id_categorie_service' => 1,
+                'prix_service' => 320,
+                'nombre_limite_reservation_service_par_intervalle' => 1,
+                'actif_service' => 1,
+            ],
         ];
 
         foreach ($services as $service) {

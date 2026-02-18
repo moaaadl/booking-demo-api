@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 class LoginRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Détermine si l'utilisateur est autorisé à effectuer cette demande.
      */
     public function authorize(): bool
     {
@@ -20,9 +20,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * Règles de validation pour la demande.
      */
     public function rules(): array
     {
@@ -32,17 +30,20 @@ class LoginRequest extends FormRequest
         ];
     }
 
+    /**
+     * Messages d'erreur personnalisés.
+     */
     public function messages(): array
     {
         return [
             'telephone.required' => 'Le numéro de téléphone est requis.',
-            'telephone.size' => 'Le numéro de téléphone doit contenir exactement 9 chiffres.',
+            'telephone.size' => 'Le numéro de téléphone doit contenir exactement 10 chiffres.',
             'password.required' => 'Le mot de passe est requis.',
         ];
     }
 
     /**
-     * Attempt to authenticate the request's credentials.
+     * Tente d'authentifier les identifiants de la demande.
      *
      * @throws \Illuminate\Validation\ValidationException
      */
@@ -62,7 +63,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Ensure the login request is not rate limited.
+     * Vérifie que la demande de connexion n'est pas limitée par le taux.
      *
      * @throws \Illuminate\Validation\ValidationException
      */
@@ -85,10 +86,10 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Get the rate limiting throttle key for the request.
+     * Obtient la clé de limitation de taux pour la demande.
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->input('telephone')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->input('telephone')) . '|' . $this->ip());
     }
 }

@@ -8,6 +8,9 @@ use App\Models\Client;
 
 class ProfileController extends Controller
 {
+    /**
+     * Affiche le profil de l'utilisateur connecté.
+     */
     public function show(Request $request)
     {
         $user = $request->user();
@@ -25,6 +28,9 @@ class ProfileController extends Controller
         ]);
     }
 
+    /**
+     * Met à jour le mot de passe de l'utilisateur.
+     */
     public function updatePassword(Request $request)
     {
         $request->validate([

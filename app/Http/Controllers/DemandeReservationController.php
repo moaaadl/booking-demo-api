@@ -15,6 +15,7 @@ use Inertia\Inertia;
 
 class DemandeReservationController extends Controller
 {
+    // Affiche le calendrier pour l'utilisateur connecté (Vue Web)
     public function afficherCalendrierChoixJourPourUser(){
         $id_user = Auth::user()->id;
         $information_client = Client::where('id_user', $id_user)->first();
@@ -25,6 +26,7 @@ class DemandeReservationController extends Controller
         ]);
     }
 
+    // Affiche le calendrier pour un invité (Vue Web)
     public function afficherCalendrierChoixJourPourGuest(){
         $services = Service::all();
         return Inertia::render('Reservations2/ReserverSeance2', [
@@ -32,6 +34,7 @@ class DemandeReservationController extends Controller
         ]);
     }
 
+    // Liste des demandes de réservation pour l'utilisateur (Vue Web/API)
    public function index(){
     $id_user = Auth::user()->id;
     $information_client = Client::where('id_user', $id_user)->first();
@@ -65,6 +68,7 @@ class DemandeReservationController extends Controller
         ]);
     }
 
+    // Enregistre une nouvelle demande pour un utilisateur authentifié
     public function enregistrerDemandeReservationUser(Request $request){
         $validated = $request->validate([
             'idClient' => 'required|integer|exists:clients,id_client',
@@ -84,7 +88,7 @@ class DemandeReservationController extends Controller
             ], 200);
         }
 
-        // 2. Convert minutes to time strings
+        // Convertir minutes en heures (HH:MM)
         $heure_debut = sprintf('%02d:%02d',
             floor($validated['heureDebutEnMinute'] / 60),
             $validated['heureDebutEnMinute'] % 60
@@ -95,8 +99,7 @@ class DemandeReservationController extends Controller
             $validated['heureFinEnMinute'] % 60
         );
 
-
-        // 3. Check for existing demande reservation that contains the same fname and lname and phone number
+        // Vérifier doublon Demande (Nom, Prénom, Tél, Date, Heure, Service, En attente)
         $existingDemandeReservationValues = DemandeReservation::where('date_demande_reservation', $validated['dateReservation'])
         ->where('horaire_debut_demande_reservation', $heure_debut)
         ->where('horaire_fin_demande_reservation', $heure_fin)
@@ -109,7 +112,7 @@ class DemandeReservationController extends Controller
         ->where('id_status_demande', '=', 1)
         ->first();
 
-        // 4. Check for existing reservation that contains the same fname and lname and phone number
+        // Vérifier doublon Réservation Confirmée
         $existingReservationConfirme = Reservation::where('date_reservation', $validated['dateReservation'])
         ->where('horaire_debut_reservation', $heure_debut)
         ->where('horaire_fin_reservation', $heure_fin)
@@ -124,21 +127,21 @@ class DemandeReservationController extends Controller
             if ($existingDemandeReservationValues) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Une demande réservation déjà existe avec le même nom, prénom et téléphone',
+                    'message' => 'Une demande réservation existe déjà avec les mêmes informations',
                     'color' => 'bg-red-600'
                 ], 409);
             }
             if($existingReservationConfirme) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Une réservation déjà existe avec le même nom, prénom et téléphone',
+                    'message' => 'Une réservation existe déjà avec les mêmes informations',
                     'color' => 'bg-red-600'
                 ], 409);
             }
         }
 
-        // 5. Check if the number of reservation for this service is reached
-        $existingReservationConfirme = Reservation::where([
+        // Vérifier quotas service
+        $nbReservations = Reservation::where([
             ['date_reservation', $validated['dateReservation']],
             ['horaire_debut_reservation', $heure_debut],
             ['horaire_fin_reservation', $heure_fin],
@@ -146,9 +149,9 @@ class DemandeReservationController extends Controller
             ['id_status_reservation', '=',2]
         ])->count();
 
-        $nombre_limite_reservation_service_par_intervalle = Service::find($validated['service'])->nombre_limite_reservation_service_par_intervalle;
+        $limite = Service::find($validated['service'])->nombre_limite_reservation_service_par_intervalle;
 
-        if ($existingReservationConfirme >= $nombre_limite_reservation_service_par_intervalle) {
+        if ($nbReservations >= $limite) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Le nombre de réservation pour ce service est atteint. Veuillez choisir une autre heure.',
@@ -156,53 +159,59 @@ class DemandeReservationController extends Controller
                 ], 409);
             }
 
-        // 6. Create new demande de réservation
+        // Création de la demande
         try {
-            // Générer le code de la demande de réservation
-            $derniere_demande_reservation = DemandeReservation::orderBy('id_demande_reservation', 'desc')->first();
-            $numero_demande_reservation = 1;
+            // Génération code DR-X
+            $derniere = DemandeReservation::orderBy('id_demande_reservation', 'desc')->first();
+            $numero = 1;
 
-            if($derniere_demande_reservation){
-                $code_derniere = $derniere_demande_reservation->code_demande_reservation;
-                // Check if format is DR-Number
+            if($derniere){
+                $code_derniere = $derniere->code_demande_reservation;
                 if ($code_derniere && preg_match('/^DR-(\d+)$/', $code_derniere, $matches)) {
-                    $numero_demande_reservation = intval($matches[1]) + 1;
+                    $numero = intval($matches[1]) + 1;
                 } else {
-                    // Fallback for legacy codes (e.g. DEM-UniqID) or first run
-                    $numero_demande_reservation = $derniere_demande_reservation->id_demande_reservation + 1;
+                    $numero = $derniere->id_demande_reservation + 1;
                 }
             }
-            $code_demande_reservation = 'DR-'.$numero_demande_reservation;
+            $code_demande = 'DR-'.$numero;
 
-            $prix_service = Service::find($validated['service'])->prix_service;
+            $prix = Service::find($validated['service'])->prix_service;
 
-            $demande_reservation = DemandeReservation::create([
-                'code_demande_reservation' => $code_demande_reservation,
-                'id_status_demande' => 1, // 1 pour En Attente,
+            $demande = DemandeReservation::create([
+                'code_demande_reservation' => $code_demande,
+                'id_status_demande' => 1, // En attente
                 'nom_client_demande_reservation' => $validated['nomClient'],
                 'prenom_client_demande_reservation' => $validated['prenomClient'],
                 'telephone_client_demande_reservation' => $validated['telephoneClient'],
                 'date_demande_reservation' => $validated['dateReservation'],
                 'horaire_debut_demande_reservation' => $heure_debut,
                 'horaire_fin_demande_reservation' => $heure_fin,
-                'prix_demande_reservation' => $prix_service ? $prix_service : 0,
+                'prix_demande_reservation' => $prix ? $prix : 0,
                 'id_service' => $validated['service'],
                 'id_jour' => $jour->id_jour,
-                'id_type_demandeur' => 1, // 1 pour client
+                'id_type_demandeur' => 1, // Client
                 'id_client' => $validated['idClient'],
             ]);
 
-            // 7. Return success response
+            // Envoi notification
+            try {
+                $notificationService = app(\App\Services\Notifications\ReservationNotificationService::class);
+                $demande->load('client.user');
+                $notificationService->sendNewDemandeNotification($demande);
+            } catch (\Throwable $e) {
+                Log::warning('Echec envoi notification nouvelle demande: ' . $e->getMessage());
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Demande de réservation soumise pour le '.Carbon::parse($validated['dateReservation'])->format('d/m/Y').' de '.$heure_debut.' à '.$heure_fin,
                 'demande_reservation' => [
-                    'id' => $demande_reservation->id_demande_reservation,
-                    'date' => Carbon::parse($demande_reservation->date_demande_reservation)->format('d/m/Y'),
-                    'heure_debut' => $demande_reservation->horaire_debut_demande_reservation,
-                    'heure_fin' => $demande_reservation->horaire_fin_demande_reservation,
-                    'service' => $demande_reservation->service->libelle_service,
-                    'statut' => $demande_reservation->statusDemandes->libelle_status_demande ?? 'En attente'
+                    'id' => $demande->id_demande_reservation,
+                    'date' => Carbon::parse($demande->date_demande_reservation)->format('d/m/Y'),
+                    'heure_debut' => $demande->horaire_debut_demande_reservation,
+                    'heure_fin' => $demande->horaire_fin_demande_reservation,
+                    'service' => $demande->service->libelle_service,
+                    'statut' => $demande->statusDemandes->libelle_status_demande ?? 'En attente'
                 ],
                 'color' => 'bg-green-400'
             ], 201);
@@ -217,13 +226,15 @@ class DemandeReservationController extends Controller
         }
     }
 
+    // Gestion de l'annulation d'une demande
     public function annulerHandle($id){
         $reservation = DemandeReservation::findOrFail($id);
         $reservation->id_status_demande = 4;
         $reservation->save();
-        return redirect()->route('demande-reservations'); // Inertia will handle this smartly
+        return redirect()->route('demande-reservations');
     }
 
+    // Enregistre une demande pour un invité (Guest)
     public function enregistrerDemandeReservationGuest(Request $request){
         $validated = $request->validate([
             'nomClient' => 'required|string|max:255',
@@ -235,7 +246,6 @@ class DemandeReservationController extends Controller
             'service' => 'required|integer|exists:services,id_service'
         ]);
 
-        // 2.1
         $service = (int) $validated['service'];
         $jour = Jour::where('date_jour', $validated['dateReservation'])->first();
         if(!$jour) {
@@ -243,7 +253,7 @@ class DemandeReservationController extends Controller
                 'date' => $validated['dateReservation']
             ], 200);
         }
-        // 2. Convert minutes to time strings
+        
         $heure_debut = sprintf('%02d:%02d',
             floor($validated['heureDebutEnMinute'] / 60),
             $validated['heureDebutEnMinute'] % 60
@@ -254,25 +264,25 @@ class DemandeReservationController extends Controller
             $validated['heureFinEnMinute'] % 60
         );
 
+        // Vérif doublon Réservation Confirmée
         $existingReservationConfirme = Reservation::where([
             ['date_reservation', $validated['dateReservation']],
             ['horaire_debut_reservation', $heure_debut],
             ['horaire_fin_reservation', $heure_fin],
             ['id_service', $validated['service']],
-            ['id_status_reservation', '=',2] // Exclude confirmed reservations
+            ['id_status_reservation', '=',2]
         ])->first();
 
         if ($existingReservationConfirme) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Une réservation déjà existe avec status confirmée',
+                    'message' => 'Une réservation existe déjà avec le statut confirmée',
                     'color' => 'bg-red-600'
                 ], 409);
-            }
+        }
 
-        // 5. Check for existing demande reservation (fixed logic structure)
-
-        $existingDemandeReservationValues = DemandeReservation::where('date_demande_reservation', $validated['dateReservation'])
+        // Vérif doublon Demande (Nom, Prénom)
+        $existingDemande = DemandeReservation::where('date_demande_reservation', $validated['dateReservation'])
         ->where('horaire_debut_demande_reservation', $heure_debut)
         ->where('horaire_fin_demande_reservation', $heure_fin)
         ->where('id_service', $validated['service'])
@@ -281,7 +291,8 @@ class DemandeReservationController extends Controller
                   ->whereRaw('LOWER(TRIM(prenom_client_demande_reservation)) = ?', [strtolower(trim($validated['prenomClient']))]);
         })
         ->first();
-        $existingDemandeReservationValues1 = DemandeReservation::where([
+        
+        $existingDemandeConfirmee = DemandeReservation::where([
             ['date_demande_reservation', $validated['dateReservation']],
             ['horaire_debut_demande_reservation', $heure_debut],
             ['horaire_fin_demande_reservation', $heure_fin],
@@ -289,51 +300,41 @@ class DemandeReservationController extends Controller
             ['id_status_demande', '=', 2]
         ])->first();
 
-        if ($existingDemandeReservationValues || $existingDemandeReservationValues1) {
-
-            // Log::info('Existing Demande Reservation check', [
-            //     'nom_db' => $existingDemandeReservation->nom_client_demande_reservation,
-            //     'nom_form' => $validated['nomClient'],
-            //     'prenom_db' => $existingDemandeReservation->prenom_client_demande_reservation,
-            //     'prenom_form' => $validated['prenomClient'],
-            //     'service_db' => $existingDemandeReservation->id_service,
-            //     'service_form' => $validated['service'],
-            //     'status_db' => $existingDemandeReservation->id_status_demande
-            // ]);
-            if ($existingDemandeReservationValues) {
+        if ($existingDemande || $existingDemandeConfirmee) {
+            if ($existingDemande) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Une demande réservation déjà existe avec le meme nom et prénom',
+                    'message' => 'Une demande existe déjà avec ce nom et prénom',
                     'color' => 'bg-red-600'
                 ], 409);
             }
-            if($existingDemandeReservationValues1) {
+            if($existingDemandeConfirmee) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Une demande réservation déjà existe avec status confirmée',
+                    'message' => 'Une demande existe déjà avec le statut confirmée',
                     'color' => 'bg-red-600'
                 ], 409);
             }
         }
-        // 4. Create new demande de réservation
+        
+        // Création demande Guest
         try {
-            // Générer le code de la demande de réservation
-            $derniere_demande_reservation = DemandeReservation::orderBy('id_demande_reservation', 'desc')->first();
-            $numero_demande_reservation = 1;
+            $derniere = DemandeReservation::orderBy('id_demande_reservation', 'desc')->first();
+            $numero = 1;
 
-            if($derniere_demande_reservation){
-                $code_derniere = $derniere_demande_reservation->code_demande_reservation;
+            if($derniere){
+                $code_derniere = $derniere->code_demande_reservation;
                 if ($code_derniere && preg_match('/^DR-(\d+)$/', $code_derniere, $matches)) {
-                    $numero_demande_reservation = intval($matches[1]) + 1;
+                    $numero = intval($matches[1]) + 1;
                 } else {
-                    $numero_demande_reservation = $derniere_demande_reservation->id_demande_reservation + 1;
+                    $numero = $derniere->id_demande_reservation + 1;
                 }
             }
-            $code_demande_reservation = 'DR-'.$numero_demande_reservation;
+            $code_demande = 'DR-'.$numero;
 
-            $demande_reservation = DemandeReservation::create([
-                'code_demande_reservation' => $code_demande_reservation,
-                'id_status_demande' => 1, // 1 pour En Attente
+            $demande = DemandeReservation::create([
+                'code_demande_reservation' => $code_demande,
+                'id_status_demande' => 1,
                 'nom_client_demande_reservation' => $validated['nomClient'],
                 'prenom_client_demande_reservation' => $validated['prenomClient'],
                 'telephone_client_demande_reservation' => $validated['telephoneClient'],
@@ -342,20 +343,19 @@ class DemandeReservationController extends Controller
                 'horaire_fin_demande_reservation' => $heure_fin,
                 'id_service' => $service,
                 'id_jour' => $jour->id_jour,
-                'id_type_demandeur' => 2, // 1 pour passanger
+                'id_type_demandeur' => 2, // Guest
             ]);
 
-            // 5. Return success response
             return response()->json([
                 'success' => true,
                 'message' => 'Demande de réservation confirmée pour le '.Carbon::parse($validated['dateReservation'])->format('d/m/Y').' de '.$heure_debut.' à '.$heure_fin,
                 'demande_reservation' => [
-                    'id' => $demande_reservation->id_demande_reservation,
-                    'date' => Carbon::parse($demande_reservation->date_demande_reservation)->format('d/m/Y'),
-                    'heure_debut' => $demande_reservation->horaire_debut_demande_reservation,
-                    'heure_fin' => $demande_reservation->horaire_fin_demande_reservation,
-                    'service' => $demande_reservation->service->libelle_service,
-                    'statut' => $demande_reservation->statusDemandes->libelle_status_demande ?? 'En attente'
+                    'id' => $demande->id_demande_reservation,
+                    'date' => Carbon::parse($demande->date_demande_reservation)->format('d/m/Y'),
+                    'heure_debut' => $demande->horaire_debut_demande_reservation,
+                    'heure_fin' => $demande->horaire_fin_demande_reservation,
+                    'service' => $demande->service->libelle_service,
+                    'statut' => $demande->statusDemandes->libelle_status_demande ?? 'En attente'
                 ],
                 'color' => 'bg-green-400'
             ], 201);
